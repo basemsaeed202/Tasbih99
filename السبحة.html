@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06100c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ذِكر • استغفار وصلاة على النبي</title>
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; }
+  body{
+    font-family:"Segoe UI", Tahoma, "Amiri", system-ui, -apple-system, sans-serif;
+    background:#06100c; color:#f2e9d8;
+    overflow:hidden; overscroll-behavior:none;
+    user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+
+  /* الخلفية */
+  .bg{
+    position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(32,90,66,.55), transparent 62%),
+      radial-gradient(ellipse at 50% 100%, rgba(90,66,20,.38), transparent 62%),
+      #06100c;
+  }
+  .bg::after{
+    content:""; position:absolute; inset:0;
+    background-image:radial-gradient(rgba(212,175,55,.10) 1px, transparent 1px);
+    background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(ellipse at center, #000 15%, transparent 72%);
+    mask-image:radial-gradient(ellipse at center, #000 15%, transparent 72%);
+    opacity:.65;
+  }
+
+  #app{
+    position:relative; z-index:2;
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+    padding-inline:16px;
+  }
+
+  /* الشريط العلوي */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 2px 8px;
+    gap: 8px;
+  }
+  .brand{ display:flex; align-items:center; gap:9px; }
+  .brand .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:radial-gradient(circle,#ffe9a8,#d4af37);
+    box-shadow:0 0 14px rgba(212,175,55,.9);
+    animation:breathe 2.6s ease-in-out infinite;
+  }
+  @keyframes breathe{ 0%,100%{transform:scale(1);opacity:.75} 50%{transform:scale(1.35);opacity:1} }
+  .brand h1{ font-size:16px; margin:0; font-weight:700; color:#ffe9b0; letter-spacing:.5px; }
+
+  .streak-badge {
+    display:flex; align-items:center; gap:4px;
+    background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.3);
+    padding:4px 8px; border-radius:99px; font-size:11px; color:#ffe9b0; font-weight:700;
+    white-space: nowrap;
+  }
+
+  .top-actions{ display:flex; gap:4px; }
+
+  .icon-btn{
+    height:36px; border-radius:10px; cursor:pointer;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(212,175,55,.22);
+    color:#ffe9b0; font-size:11px; font-family:inherit; font-weight:700;
+    display:flex; align-items:center; justify-content:center; gap:3px;
+    padding: 0 8px;
+    transition:.2s;
+    white-space: nowrap;
+    outline: none;
+  }
+  .icon-btn:active{ transform:scale(.92); background:rgba(212,175,55,.18); }
+  
+  @media (max-width: 380px) {
+    .icon-btn { font-size: 10px; padding: 0 6px; gap: 2px; }
+    .brand h1 { font-size: 14px; }
+    .streak-badge { font-size: 10px; padding: 3px 6px; }
+  }
+
+  /* التبويبات */
+  .tabs{
+    display:flex; gap:6px;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(212,175,55,.15);
+    border-radius:16px; padding:5px;
+    margin-top:6px;
+  }
+  .tab{
+    flex:1; padding:11px 6px; border-radius:12px; border:0;
+    background:transparent; color:#9fb3a8;
+    font-size:13px; font-weight:600; font-family:inherit;
+    cursor:pointer; transition:.28s; line-height:1.3;
+  }
+  .tab.active{
+    background:linear-gradient(180deg, rgba(212,175,55,.30), rgba(212,175,55,.10));
+    color:#ffe9b0;
+    box-shadow:inset 0 0 0 1px rgba(212,175,55,.40), 0 8px 20px -10px rgba(212,175,55,.85);
+  }
+
+  /* المسرح */
+  .stage{
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:16px; position:relative; min-height:0;
+  }
+
+  .dhikr{
+    font-size:clamp(20px, 5.5vw, 28px);
+    color:#ffe9b0; text-align:center; line-height:1.6;
+    max-width:620px; padding:0 10px; font-weight:600;
+    text-shadow:0 0 26px rgba(212,175,55,.35);
+    transition:font-size .25s ease;
+  }
+  .dhikr.long{ font-size:clamp(13px, 3.8vw, 17px); line-height:1.9; font-weight:500; }
+
+  /* الجهاز (العداد) */
+  .device-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    perspective: 1000px;
+  }
+
+  .tally-device {
+    position: relative;
+    width: clamp(210px, 60vw, 260px);
+    height: clamp(310px, 85vw, 380px);
+    background: linear-gradient(145deg, #0e2019, #030a07);
+    border-radius: 45px 45px 55px 55px;
+    border: 4px solid #1a3627;
+    box-shadow: 
+      0 25px 50px -12px rgba(0,0,0,0.9),
+      inset 0 0 20px rgba(0,0,0,0.9),
+      0 0 0 2px #d4af37;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px 16px;
+    transform-style: preserve-3d;
+  }
+
+  .tally-device::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 36px 36px 46px 46px;
+    border: 4px dotted rgba(255, 233, 168, 0.4);
+    pointer-events: none;
+    box-shadow: inset 0 0 15px rgba(212,175,55,0.2);
+  }
+
+  /* الشاشة */
+  .tally-screen-box {
+    width: 100%;
+    background: #030a07;
+    border-radius: 16px;
+    border: 3px solid #111;
+    padding: 14px 10px 10px;
+    box-shadow: inset 0 0 20px #000, 0 2px 5px rgba(255,255,255,0.05);
+    position: relative;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .tally-screen-title {
+    font-size: 11px;
+    color: #8fa79b;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .tally-count {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(50px, 14vw, 70px);
+    font-weight: 900;
+    color: #ffe9b0;
+    text-shadow: 0 0 12px rgba(212, 175, 55, 0.8), 0 0 25px rgba(212, 175, 55, 0.5);
+    letter-spacing: 2px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+    z-index: 2;
+  }
+  .tally-count.pop{ animation:pop .22s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop{ 0%{transform:scale(1)} 45%{transform:scale(1.13)} 100%{transform:scale(1)} }
+
+  .tally-screen-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #5a7265;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+
+  /* الزر الكبير */
+  .tally-btn-group {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: auto;
+  }
+  .tally-btn {
+    width: clamp(110px, 32vw, 135px);
+    height: clamp(110px, 32vw, 135px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8e6, #d4af37 45%, #8c6814 95%);
+    box-shadow: 
+      0 12px 24px rgba(0,0,0,0.8),
+      inset -6px -6px 16px rgba(0,0,0,0.6),
+      inset 6px 6px 16px rgba(255,255,255,0.7),
+      0 0 0 4px #06100c,
+      0 0 0 6px #1a3627;
+    display: grid;
+    place-items: center;
+    transition: transform 0.1s, box-shadow 0.1s;
+    cursor: pointer;
+  }
+  .tally-btn:active {
+    transform: scale(0.95) translateY(2px);
+    box-shadow: 
+      0 5px 10px rgba(0,0,0,0.9),
+      inset -3px -3px 10px rgba(0,0,0,0.6),
+      inset 3px 3px 10px rgba(255,255,255,0.7),
+      0 0 0 4px #06100c,
+      0 0 0 6px #1a3627;
+  }
+  
+  .tally-btn-inner {
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0.2));
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(0,0,0,0.1);
+    color: #4a3808;
+    font-weight: 800;
+    font-size: 20px;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.4);
+  }
+
+  .hint{ font-size:12px; color:#7f9589; letter-spacing:.3px; margin-bottom:8px;}
+
+  /* ====== تصميم شريط الهدف الاحترافي الجديد ====== */
+  .goal-card {
+    width: 100%;
+    background: linear-gradient(145deg, rgba(14, 32, 25, 0.95), rgba(3, 10, 7, 0.95));
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 20px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.8), inset 0 0 20px rgba(212, 175, 55, 0.05);
+    position: relative;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  
+  .goal-card:active {
+    transform: scale(0.98);
+  }
+  
+  .goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  
+  .goal-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #cfe0d7;
+  }
+  
+  .goal-edit-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffe9b0;
+    transition: all 0.2s;
+    animation: badgePulse 2s infinite;
+  }
+  
+  @keyframes badgePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212,175,55,0.4); }
+    50% { box-shadow: 0 0 0 5px rgba(212,175,55,0); }
+  }
+  
+  .goal-card:hover .goal-edit-badge {
+    background: rgba(212, 175, 55, 0.3);
+    border-color: rgba(212, 175, 55, 0.8);
+  }
+  
+  .goal-edit-badge .edit-icon {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+  
+  .goal-track {
+    height: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 99px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+    margin-bottom: 8px;
+  }
+  
+  .goal-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #b98a1c, #ffe9a8);
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+    transition: width 0.4s cubic-bezier(0.2, 0.8, 0.3, 1), background 0.3s;
+    position: relative;
+  }
+  
+  .goal-fill::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 2s infinite;
+  }
+  
+  @keyframes shimmer { 0%{transform:translateX(100%)} 100%{transform:translateX(-100%)} }
+  
+  .goal-fill.done {
+    background: linear-gradient(90deg, #3fae6d, #a8ffd0);
+    box-shadow: 0 0 15px rgba(80, 220, 140, 0.8);
+  }
+  
+  .goal-fill.done::after { display: none; }
+  
+  .goal-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #9fb3a8;
+    font-weight: 600;
+  }
+  
+  .goal-footer .percent {
+    color: #ffe9b0;
+  }
+
+  /* مؤثرات الاحتفال */
+  .goal-celebrate{
+    position:fixed; inset:0; z-index:70;
+    display:grid; place-items:center;
+    pointer-events:none;
+  }
+  .goal-celebrate .msg{
+    background:linear-gradient(180deg, rgba(28,65,48,.97), rgba(15,36,24,.97));
+    border:1px solid rgba(212,175,55,.65);
+    color:#ffe9b0;
+    padding:22px 30px; border-radius:24px;
+    text-align:center; font-size:21px; font-weight:800;
+    line-height:1.5; box-shadow:0 24px 60px -20px #000, 0 0 50px -10px rgba(212,175,55,.8);
+    animation:goalPop 2.1s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  .goal-celebrate .msg span{ display:block; font-size:15px; color:#cfe0d7; font-weight:600; margin-top:5px; }
+  @keyframes goalPop{
+    0%{opacity:0; transform:scale(.6) translateY(10px);}
+    18%{opacity:1; transform:scale(1.06) translateY(0);}
+    30%{transform:scale(1);}
+    80%{opacity:1; transform:scale(1);}
+    100%{opacity:0; transform:scale(.94) translateY(-8px);}
+  }
+
+  /* المؤثرات العامة عند النقر */
+  .fx{ position:fixed; inset:0; z-index:40; pointer-events:none; overflow:hidden; }
+  .flash{
+    position:absolute; inset:0;
+    background:radial-gradient(circle 190px at var(--x) var(--y), rgba(212,175,55,.22), transparent 72%);
+    animation:flash .5s ease-out forwards;
+  }
+  @keyframes flash{ from{opacity:1} to{opacity:0} }
+  .ripple{
+    position:absolute; width:24px; height:24px; margin:-12px 0 0 -12px;
+    border-radius:50%; border:2px solid rgba(255,232,155,.95);
+    box-shadow:0 0 16px rgba(212,175,55,.85), inset 0 0 10px rgba(212,175,55,.6);
+    animation:ripple .8s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes ripple{ 0%{transform:scale(.2);opacity:1} 100%{transform:scale(6.5);opacity:0} }
+  .plus{
+    position:absolute; transform:translate(-50%,-50%);
+    color:#ffe9a8; font-weight:800; font-size:19px;
+    text-shadow:0 0 16px rgba(212,175,55,1), 0 0 34px rgba(212,175,55,.6);
+    animation:plus .9s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes plus{
+    0%{ opacity:0; transform:translate(-50%,-50%) scale(.55) }
+    22%{ opacity:1; transform:translate(-50%,-95%) scale(1.15) }
+    100%{ opacity:0; transform:translate(-50%,-215%) scale(.9) }
+  }
+  .spark{
+    position:absolute; width:7px; height:7px; margin:-3.5px 0 0 -3.5px;
+    border-radius:50%; background:radial-gradient(circle,#fff8d8,#d4af37);
+    box-shadow:0 0 12px rgba(212,175,55,.95);
+    animation:spark .72s ease-out forwards;
+  }
+  @keyframes spark{
+    0%{ transform:translate(0,0) scale(1); opacity:1 }
+    100%{ transform:translate(var(--dx),var(--dy)) scale(0); opacity:0 }
+  }
+
+  /* النوافذ المنبثقة */
+  .modal{
+    position:fixed; inset:0; z-index:60; display:none;
+    align-items:flex-end; justify-content:center;
+    background:rgba(0,0,0,.62);
+    -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+  }
+  .modal.open{ display:flex; }
+  .sheet{
+    width:100%; max-width:540px; max-height:88vh; overflow-y:auto;
+    background:linear-gradient(180deg,#0e2019,#08130f);
+    border:1px solid rgba(212,175,55,.22);
+    border-radius:26px 26px 0 0;
+    padding:18px 16px calc(22px + env(safe-area-inset-bottom));
+    animation:up .32s cubic-bezier(.2,.8,.3,1);
+    -webkit-overflow-scrolling:touch;
+  }
+  @keyframes up{ from{ transform:translateY(100%) } to{ transform:translateY(0) } }
+  .sheet-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .sheet-head h2{ margin:0; font-size:18px; color:#ffe9b0; }
+
+  /* بطاقات الإحصائيات */
+  .cards{ display:grid; grid-template-columns:1fr; gap:12px; }
+  .stat-group {
+    background: rgba(255,255,255,.03); border: 1px solid rgba(212,175,55,.15);
+    border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .stat-group h3 { margin: 0 0 4px 0; font-size: 14px; color: #d4af37; display: flex; align-items: center; gap: 6px; }
+  .stat-row { display: flex; justify-content: space-between; font-size: 13px; color: #cfe0d7; }
+  .stat-row b { color: #fff8e6; font-size: 14px; }
+
+  .actions{ display:flex; gap:8px; margin-top:16px; }
+  .ghost{
+    flex:1; padding:12px; border-radius:14px; cursor:pointer;
+    background:rgba(255,255,255,.05); border:1px solid rgba(212,175,55,.20);
+    color:#cfe0d7; font-family:inherit; font-size:13px; font-weight:600; transition:.2s;
+  }
+  .ghost:active{ transform:scale(.97); }
+  .ghost.danger{ color:#ffb4a8; border-color:rgba(255,120,100,.30); }
+
+  /* إعدادات الهدف */
+  .goal-dhikr{ font-size:13px; color:#9fb3a8; margin:0 0 4px; line-height:1.7; }
+  .goal-input-row{ display:flex; gap:8px; margin:12px 0 10px; }
+  .goal-input-row input{
+    flex:1; min-width:0; padding:13px 14px; border-radius:14px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(212,175,55,.25);
+    color:#fff8e6; font-family:inherit; font-size:16px; font-weight:700; outline:none;
+  }
+  .goal-input-row input:focus{ border-color:rgba(212,175,55,.7); box-shadow:0 0 0 3px rgba(212,175,55,.12); }
+  .goal-input-row .ghost{ flex:0 0 auto; padding-inline:20px; }
+  .quick-goals{ display:flex; gap:7px; flex-wrap:wrap; margin-bottom:10px; }
+  .quick{
+    flex:1; min-width:60px; padding:10px 8px; border-radius:12px; cursor:pointer;
+    background:rgba(255,255,255,.04); border:1px solid rgba(212,175,55,.18);
+    color:#ffe9b0; font-family:inherit; font-weight:700; font-size:14px; transition:.2s;
+  }
+  .quick:active{ transform:scale(.96); background:rgba(212,175,55,.16); }
+  .goal-error{ min-height:18px; font-size:12px; color:#ffb4a8; margin-top:-2px; }
+
+  /* التوست */
+  .toast{
+    position:fixed; top:calc(env(safe-area-inset-top) + 14px); left:50%;
+    transform:translateX(-50%);
+    background:linear-gradient(180deg,#1c4130,#0f2418);
+    border:1px solid rgba(212,175,55,.55);
+    color:#ffe9b0; padding:11px 20px; border-radius:999px;
+    font-size:13.5px; font-weight:700; z-index:100; white-space:nowrap;
+    box-shadow:0 14px 34px -12px #000, 0 0 24px -6px rgba(212,175,55,.5);
+    animation:toastIn .35s cubic-bezier(.2,1.3,.4,1);
+  }
+  @keyframes toastIn{ from{ opacity:0; transform:translate(-50%,-16px) } to{ opacity:1; transform:translate(-50%,0) } }
+
+  @media (max-height:700px){
+    .tally-device { width: clamp(180px, 55vw, 220px); height: clamp(260px, 75vw, 320px); padding: 16px 12px; }
+    .tally-btn { width: clamp(90px, 25vw, 110px); height: clamp(90px, 25vw, 110px); }
+    .dhikr{ font-size:clamp(18px, 4.5vw, 22px); }
+    .dhikr.long{ font-size:clamp(12px, 3.2vw, 14px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>ذِكر</h1>
+    </div>
+    
+    <div class="streak-badge" id="streakBadge" style="display:none;">
+      🔥 <span id="streakCount">0</span> أيام
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="effectsBtn" aria-label="المؤثرات">
+        <span id="effectsText">تأثير</span> <span id="effectsIcon">✨</span>
+      </button>
+      <button class="icon-btn" id="soundBtn" aria-label="الصوت">
+        <span id="soundText">صوت</span> <span id="soundIcon">🔊</span>
+      </button>
+      <button class="icon-btn" id="statsBtn" aria-label="الإحصائيات">
+        <span>إحصائيات</span> 📊
+      </button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-key="i" role="tab">أستغفر الله</button>
+    <button class="tab" data-key="s" role="tab">الصلاة على النبي ﷺ</button>
+  </div>
+
+  <main class="stage">
+    <div class="dhikr" id="dhikrText">أستغفر الله</div>
+
+    <!-- الجهاز (العداد الرقمي) -->
+    <div class="device-wrap">
+      <div class="tally-device">
+        <!-- الشاشة -->
+        <div class="tally-screen-box">
+          <div class="tally-screen-title">Tally Counter</div>
+          <div class="tally-count" id="count">٠</div>
+          <div class="tally-screen-bottom">
+            <span>COUNT</span>
+            <span>RESET</span>
+          </div>
+        </div>
+        
+        <!-- الزر الكبير -->
+        <div class="tally-btn-group">
+          <div class="tally-btn" id="tallyBtn">
+            <div class="tally-btn-inner">ذِكر</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">اضغط في أي مكان من الشاشة للذكر</div>
+  </main>
+
+  <!-- شريط الهدف الاحترافي الجديد -->
+  <div class="bottom-area">
+    <div class="goal-card" id="goalBox">
+      <div class="goal-header">
+        <div class="goal-title">
+          <span class="goal-icon">🎯</span>
+          <span>الهدف اليومي</span>
+        </div>
+        <div class="goal-edit-badge">
+          <span id="goalLabel">100</span>
+          <span class="edit-icon">✏️</span>
+        </div>
+      </div>
+      <div class="goal-track">
+        <div class="goal-fill" id="goalFill"></div>
+      </div>
+      <div class="goal-footer">
+        <span id="goalProgressText">0 / 100</span>
+        <span class="percent" id="goalPercent">0%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx"></div>
+
+<!-- نافذة الإحصائيات المفصلة -->
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>الإحصائيات</h2>
+      <button class="icon-btn" id="closeModal" aria-label="إغلاق" style="padding:0; width:42px;">✕</button>
+    </div>
+    
+    <div class="cards">
+      <div class="stat-group">
+        <h3>أستغفر الله</h3>
+        <div class="stat-row"><span>اليوم</span> <b id="i_today">٠</b></div>
+        <div class="stat-row"><span>هذا الأسبوع</span> <b id="i_week">٠</b></div>
+        <div class="stat-row"><span>هذا الشهر</span> <b id="i_month">٠</b></div>
+        <div class="stat-row" style="border-top:1px solid rgba(255,255,255,.1); padding-top:8px; margin-top:4px;">
+          <span>الإجمالي الكلي</span> <b id="i_total">٠</b>
+        </div>
+      </div>
+
+      <div class="stat-group">
+        <h3>الصلاة على النبي ﷺ</h3>
+        <div class="stat-row"><span>اليوم</span> <b id="s_today">٠</b></div>
+        <div class="stat-row"><span>هذا الأسبوع</span> <b id="s_week">٠</b></div>
+        <div class="stat-row"><span>هذا الشهر</span> <b id="s_month">٠</b></div>
+        <div class="stat-row" style="border-top:1px solid rgba(255,255,255,.1); padding-top:8px; margin-top:4px;">
+          <span>الإجمالي الكلي</span> <b id="s_total">٠</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="ghost" id="resetToday">تصفير عدّاد اليوم</button>
+      <button class="ghost danger" id="resetAll">مسح كل البيانات</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تحديد الهدف -->
+<div class="modal" id="goalModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>هدف الذكر اليومي</h2>
+      <button class="icon-btn" id="closeGoal" aria-label="إغلاق" style="padding:0; width:42px;">✕</button>
+    </div>
+    <p class="goal-dhikr" id="goalDhikr"></p>
+    <div class="goal-input-row">
+      <input type="number" id="goalInput" inputmode="numeric" min="1" placeholder="أدخل عدد الهدف">
+      <button class="ghost" id="saveGoal">حفظ</button>
+    </div>
+    <div class="quick-goals">
+      <button class="quick" data-val="33">33</button>
+      <button class="quick" data-val="100">100</button>
+      <button class="quick" data-val="500">500</button>
+      <button class="quick" data-val="1000">1000</button>
+      <button class="quick" data-val="5000">5000</button>
+    </div>
+    <div class="goal-error" id="goalError"></div>
+    <div class="actions">
+      <button class="ghost" id="clearGoal">إزالة الهدف</button>
+      <button class="ghost" id="closeGoal2">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "istighfar_app_v11";
+
+  var DHIKR = {
+    i: { text: "أستغفر الله", long:false, name: "أستغفر الله" },
+    s: { text: "اللهم صلِّ على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، وبارك على محمد وعلى آل محمد، كما باركت على إبراهيم وعلى آل إبراهيم في العالمين، إنك حميد مجيد", long:true, name: "الصلاة على النبي ﷺ" }
+  };
+
+  var state = load();
+
+  function normGoal(n){
+    n = parseInt(n, 10);
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return { days:{}, current:"i", goals:{ i:100, s:100 }, sound:true, effects:true };
+      var p = JSON.parse(raw);
+      var goals = (p && typeof p.goals === "object" && p.goals) ? p.goals : {};
+      return {
+        days: (p && typeof p.days === "object" && p.days) ? p.days : {},
+        current: (p && DHIKR[p.current]) ? p.current : "i",
+        goals: { i: normGoal(goals.i) || 100, s: normGoal(goals.s) || 100 }, // هدف افتراضي 100
+        sound: p.sound !== undefined ? p.sound : true,
+        effects: p.effects !== undefined ? p.effects : true
+      };
+    }catch(e){
+      return { days:{}, current:"i", goals:{ i:100, s:100 }, sound:true, effects:true };
+    }
+  }
+
+  var saveTimer = null;
+  function save(){
+    if(saveTimer) return;
+    saveTimer = setTimeout(function(){
+      saveTimer = null;
+      try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    }, 220);
+  }
+  function saveNow(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function dayKey(d){
+    d = d || new Date();
+    return d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+  }
+  
+  function readDay(k){
+    var v = state.days[k];
+    if (!v) return { i:0, s:0, i_cycle:0, s_cycle:0 };
+    return { 
+      i: v.i||0, 
+      s: v.s||0, 
+      i_cycle: v.i_cycle||0, 
+      s_cycle: v.s_cycle||0 
+    };
+  }
+
+  function fmt(n){ return Number(n||0).toLocaleString("ar-EG"); }
+
+  function getStreak() {
+    let streak = 0;
+    let d = new Date();
+    let todayK = dayKey(d);
+    let todayV = readDay(todayK);
+    
+    if (todayV.i === 0 && todayV.s === 0) {
+      d.setDate(d.getDate() - 1);
+    }
+    
+    while(true) {
+      let k = dayKey(d);
+      let v = readDay(k);
+      if (v.i > 0 || v.s > 0) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  /* العناصر */
+  var elCount   = document.getElementById("count");
+  var elDhikr   = document.getElementById("dhikrText");
+  var elFx      = document.getElementById("fx");
+  var elModal   = document.getElementById("modal");
+  var tabs      = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  
+  var elGoalBox         = document.getElementById("goalBox");
+  var elGoalLabel       = document.getElementById("goalLabel");
+  var elGoalProgressTxt = document.getElementById("goalProgressText");
+  var elGoalFill        = document.getElementById("goalFill");
+  var elGoalPercent     = document.getElementById("goalPercent");
+  var elStreakBadge     = document.getElementById("streakBadge");
+  var elStreakCount     = document.getElementById("streakCount");
+
+  var elGoalModal   = document.getElementById("goalModal");
+  var elGoalDhikr   = document.getElementById("goalDhikr");
+  var elGoalInput   = document.getElementById("goalInput");
+  var elGoalError   = document.getElementById("goalError");
+
+  /* متغير للتحكم في سرعة الضغط */
+  var lastTapTime = 0;
+
+  /* إعدادات الصوت */
+  var audioCtx = null;
+  
+  function initAudio() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch(e) {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playClickSound() {
+    if (!state.sound) return;
+    initAudio();
+    if (!audioCtx) return;
+
+    try {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.08);
+
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } catch(e) {}
+  }
+
+  function updateSoundUI() {
+    var soundText = document.getElementById("soundText");
+    var soundIcon = document.getElementById("soundIcon");
+    
+    if (state.sound) {
+      soundText.textContent = "صوت";
+      soundIcon.textContent = "🔊";
+    } else {
+      soundText.textContent = "صامت";
+      soundIcon.textContent = "🔇";
+    }
+  }
+
+  function updateEffectsUI() {
+    var effectsText = document.getElementById("effectsText");
+    var effectsIcon = document.getElementById("effectsIcon");
+    
+    if (state.effects) {
+      effectsText.textContent = "تأثير";
+      effectsIcon.textContent = "✨";
+    } else {
+      effectsText.textContent = "بدون";
+      effectsIcon.textContent = "🚫";
+    }
+  }
+
+  /* دوال الحساب */
+  function sumRange(n) {
+    var i=0, s=0, today = new Date();
+    for(var k=0; k<n; k++){
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - k);
+      var v = readDay(dayKey(d));
+      i += v.i; s += v.s;
+    }
+    return { i:i, s:s, total:i+s };
+  }
+  
+  function sumAll() {
+    var i=0, s=0;
+    for(var k in state.days){
+      if(!Object.prototype.hasOwnProperty.call(state.days, k)) continue;
+      i += state.days[k].i||0;
+      s += state.days[k].s||0;
+    }
+    return { i:i, s:s, total:i+s };
+  }
+
+  /* العرض */
+  function renderGoal(displayCount, target){
+    if(target <= 0){
+      elGoalLabel.textContent = "غير محدد";
+      elGoalProgressTxt.textContent = "0 / 0";
+      elGoalPercent.textContent = "0%";
+      elGoalFill.style.width = "0%";
+      elGoalFill.classList.remove("done");
+      return;
+    }
+
+    var pct = Math.min(100, (displayCount / target) * 100);
+    elGoalFill.style.width = pct.toFixed(1) + "%";
+    elGoalLabel.textContent = fmt(target);
+    
+    elGoalProgressTxt.textContent = fmt(displayCount) + " / " + fmt(target);
+    elGoalPercent.textContent = Math.floor(pct) + "%";
+
+    if(displayCount >= target){
+      elGoalFill.classList.add("done");
+    }else{
+      elGoalFill.classList.remove("done");
+    }
+  }
+
+  function render(){
+    var today = readDay(dayKey());
+    var target = state.goals[state.current] || 0;
+    
+    // نعتمد الآن على "دورة العداد" المستقلة
+    var displayCount = today[state.current + "_cycle"] || 0;
+
+    elCount.textContent = fmt(displayCount);
+    elDhikr.textContent = DHIKR[state.current].text;
+    elDhikr.classList.toggle("long", !!DHIKR[state.current].long);
+
+    tabs.forEach(function(t){
+      t.classList.toggle("active", t.dataset.key === state.current);
+    });
+
+    var streak = getStreak();
+    if(streak > 0) {
+      elStreakBadge.style.display = "flex";
+      elStreakCount.textContent = fmt(streak);
+    } else {
+      elStreakBadge.style.display = "none";
+    }
+
+    renderGoal(displayCount, target);
+  }
+
+  function renderStats(){
+    var t  = sumRange(1);
+    var w  = sumRange(7);
+    var m  = sumRange(30);
+    var a  = sumAll();
+
+    document.getElementById("i_today").textContent = fmt(t.i);
+    document.getElementById("i_week").textContent = fmt(w.i);
+    document.getElementById("i_month").textContent = fmt(m.i);
+    document.getElementById("i_total").textContent = fmt(a.i);
+
+    document.getElementById("s_today").textContent = fmt(t.s);
+    document.getElementById("s_week").textContent = fmt(w.s);
+    document.getElementById("s_month").textContent = fmt(m.s);
+    document.getElementById("s_total").textContent = fmt(a.s);
+  }
+
+  /* المؤثرات */
+  function spawnEffect(x, y){
+    if (!state.effects) return;
+
+    var f = document.createElement("div");
+    f.className = "flash";
+    f.style.setProperty("--x", x + "px");
+    f.style.setProperty("--y", y + "px");
+    elFx.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 520);
+
+    var r = document.createElement("div");
+    r.className = "ripple";
+    r.style.left = x + "px";
+    r.style.top  = y + "px";
+    elFx.appendChild(r);
+    setTimeout(function(){ r.remove(); }, 850);
+
+    var p = document.createElement("div");
+    p.className = "plus";
+    p.textContent = "+١";
+    p.style.left = x + "px";
+    p.style.top  = y + "px";
+    elFx.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 950);
+
+    for(var k=0; k<7; k++){
+      (function(){
+        var sp = document.createElement("div");
+        sp.className = "spark";
+        var ang = Math.random() * Math.PI * 2;
+        var dist = 28 + Math.random() * 62;
+        sp.style.left = x + "px";
+        sp.style.top  = y + "px";
+        sp.style.setProperty("--dx", (Math.cos(ang)*dist).toFixed(1) + "px");
+        sp.style.setProperty("--dy", (Math.sin(ang)*dist).toFixed(1) + "px");
+        sp.style.animationDelay = (Math.random()*0.07).toFixed(3) + "s";
+        elFx.appendChild(sp);
+        setTimeout(function(){ sp.remove(); }, 900);
+      })();
+    }
+  }
+
+  function popCount(){
+    if (!state.effects) return;
+    elCount.classList.remove("pop");
+    void elCount.offsetWidth;
+    elCount.classList.add("pop");
+  }
+
+  function celebrateGoal(target){
+    var d = document.createElement("div");
+    d.className = "goal-celebrate";
+    d.innerHTML = '<div class="msg">🎉 تم تحقيق الهدف<span>' + fmt(target) + ' ' + DHIKR[state.current].name + '</span></div>';
+    document.body.appendChild(d);
+    setTimeout(function(){ d.remove(); }, 2400);
+
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight / 2;
+    spawnEffect(cx, cy);
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var old = document.querySelector(".toast");
+    if(old) old.remove();
+    if(toastTimer) clearTimeout(toastTimer);
+
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+
+    toastTimer = setTimeout(function(){
+      t.style.transition = "opacity .3s ease, transform .3s ease";
+      t.style.opacity = "0";
+      t.style.transform = "translate(-50%,-14px)";
+      setTimeout(function(){ t.remove(); }, 320);
+    }, 2200);
+  }
+
+  /* العد */
+  function increment(){
+    var k = dayKey();
+    var rec = state.days[k];
+    if(!rec){ rec = state.days[k] = { i:0, s:0, i_cycle:0, s_cycle:0 }; }
+    
+    // تأمين الخصائص في حال كانت البيانات قديمة
+    if(typeof rec.i !== "number") rec.i = 0;
+    if(typeof rec.s !== "number") rec.s = 0;
+    if(typeof rec.i_cycle !== "number") rec.i_cycle = 0;
+    if(typeof rec.s_cycle !== "number") rec.s_cycle = 0;
+
+    var target = state.goals[state.current] || 0;
+    
+    rec[state.current] += 1;
+    rec[state.current + "_cycle"] += 1;
+
+    save();
+
+    if (target > 0 && rec[state.current + "_cycle"] >= target) {
+      rec[state.current + "_cycle"] = 0; // تصفير الدورة الحالية فقط
+      saveNow();
+      render();
+      celebrateGoal(target);
+    } else {
+      render();
+    }
+  }
+
+  /* التحكم في الهدف */
+  function openGoalModal(){
+    var target = state.goals[state.current] || 0;
+    elGoalDhikr.textContent = DHIKR[state.current].name;
+    elGoalInput.value = target > 0 ? target : "";
+    elGoalError.textContent = "";
+    elGoalModal.classList.add("open");
+  }
+
+  function closeGoalModal(){
+    elGoalModal.classList.remove("open");
+  }
+
+  function saveGoal(){
+    var raw = elGoalInput.value.trim();
+
+    if(raw === "" || raw === "0"){
+      state.goals[state.current] = 0;
+      saveNow();
+      render();
+      closeGoalModal();
+      return;
+    }
+
+    var n = parseInt(raw, 10);
+    if(!isFinite(n) || n < 1){
+      elGoalError.textContent = "أدخل عددًا صحيحًا أكبر من صفر";
+      return;
+    }
+
+    state.goals[state.current] = n;
+    
+    // تصفير دورة العداد عند تغيير الهدف ليبدأ من الصفر
+    var k = dayKey();
+    if (state.days[k]) {
+      state.days[k][state.current + "_cycle"] = 0;
+    }
+    
+    saveNow();
+    render();
+    closeGoalModal();
+    toast("تم حفظ الهدف اليومي بنجاح 🎯");
+  }
+
+  function clearGoal(){
+    state.goals[state.current] = 0;
+    saveNow();
+    render();
+    closeGoalModal();
+    toast("تم إزالة الهدف");
+  }
+
+  /* التفاعل */
+  document.addEventListener("pointerdown", function(e){
+    if(elModal.classList.contains("open") || elGoalModal.classList.contains("open")) return;
+    if(e.button !== undefined && e.button !== 0) return;
+    if(e.target.closest("button, a, .modal, #goalBox") || !e.isPrimary) return;
+
+    // الحماية الواقعية من النقر العشوائي (120 مللي ثانية)
+    var now = Date.now();
+    if (now - lastTapTime < 120) return; 
+    lastTapTime = now;
+
+    playClickSound();
+    increment();
+    spawnEffect(e.clientX, e.clientY);
+    popCount();
+  }, { passive:true });
+
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+  document.addEventListener("dblclick", function(e){ e.preventDefault(); }, { passive:false });
+
+  /* التبويبات */
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      if(state.current === tab.dataset.key) return;
+      state.current = tab.dataset.key;
+      saveNow();
+      render();
+      popCount();
+    });
+  });
+
+  /* النوافذ */
+  document.getElementById("statsBtn").addEventListener("click", function(){
+    renderStats();
+    elModal.classList.add("open");
+  });
+  document.getElementById("closeModal").addEventListener("click", function(){
+    elModal.classList.remove("open");
+  });
+  elModal.addEventListener("click", function(e){
+    if(e.target === elModal) elModal.classList.remove("open");
+  });
+
+  /* أزرار الصوت والمؤثرات */
+  document.getElementById("soundBtn").addEventListener("click", function(){
+    state.sound = !state.sound;
+    saveNow();
+    updateSoundUI();
+    if(state.sound) playClickSound(); 
+  });
+
+  document.getElementById("effectsBtn").addEventListener("click", function(){
+    state.effects = !state.effects;
+    saveNow();
+    updateEffectsUI();
+  });
+
+  /* إعدادات الهدف */
+  elGoalBox.addEventListener("click", openGoalModal);
+  document.getElementById("closeGoal").addEventListener("click", closeGoalModal);
+  document.getElementById("closeGoal2").addEventListener("click", closeGoalModal);
+  elGoalModal.addEventListener("click", function(e){
+    if(e.target === elGoalModal) closeGoalModal();
+  });
+
+  document.getElementById("saveGoal").addEventListener("click", saveGoal);
+  document.getElementById("clearGoal").addEventListener("click", clearGoal);
+
+  elGoalInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); saveGoal(); }
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".quick"), function(btn){
+    btn.addEventListener("click", function(){
+      elGoalInput.value = btn.dataset.val;
+      elGoalError.textContent = "";
+      elGoalInput.focus();
+    });
+  });
+
+  /* التصفير */
+  document.getElementById("resetToday").addEventListener("click", function(){
+    if(!confirm("هل تريد تصفير عدّاد اليوم بالكامل (بما في ذلك الإحصائيات)؟")) return;
+    delete state.days[dayKey()];
+    saveNow();
+    render();
+    renderStats();
+    toast("تم تصفير عدّاد اليوم");
+  });
+
+  document.getElementById("resetAll").addEventListener("click", function(){
+    if(!confirm("سيتم مسح جميع البيانات نهائيًا. متابعة؟")) return;
+    state.days = {};
+    state.goals = { i:100, s:100 };
+    saveNow();
+    render();
+    renderStats();
+    toast("تم مسح كل البيانات");
+  });
+
+  var lastDay = dayKey();
+  setInterval(function(){
+    var now = dayKey();
+    if(now !== lastDay){
+      lastDay = now;
+      render();
+    }
+  }, 20000);
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) saveNow();
+  });
+  window.addEventListener("pagehide", saveNow);
+
+  // التشغيل الأولي
+  updateSoundUI();
+  updateEffectsUI();
+  render();
+})();
+</script>
+</body>
+</html>
