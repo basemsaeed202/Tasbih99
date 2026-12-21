@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عداد الدقائق والثواني</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f172a;color:#e2e8f0}
+  .app{text-align:center;padding:30px}
+  #display{font-size:22vw;font-weight:700;font-variant-numeric:tabular-nums;
+           letter-spacing:2px;color:#38bdf8;text-shadow:0 0 30px #38bdf8aa;line-height:1}
+  @media(min-width:600px){#display{font-size:140px}}
+  .btns{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+  button{border:0;padding:14px 28px;border-radius:14px;font-size:17px;font-weight:600;
+         cursor:pointer;transition:.2s;background:#1e293b;color:#e2e8f0}
+  button:hover{transform:translateY(-2px)}
+  #start{background:#22c55e;color:#04240f}
+  #start.stop{background:#ef4444;color:#fff}
+  #reset{background:#334155}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="display">00:00</div>
+  <div class="btns">
+    <button id="start">ابدأ</button>
+    <button id="reset">تصفير</button>
+  </div>
+</div>
+<script>
+const display  = document.getElementById('display');
+const startBtn = document.getElementById('start');
+const resetBtn = document.getElementById('reset');
+
+let startTime = 0;   // لحظة البدء من performance.now
+let elapsed   = 0;   // الزمن المتراكم (ميلي ثانية)
+let running   = false;
+let rafId     = null;
+
+const pad = n => String(n).padStart(2, '0');
+
+// العرض: دقائق : ثواني فقط
+function render(ms){
+  const total = Math.floor(ms / 1000);
+  display.textContent = pad(Math.floor(total / 60)) + ':' + pad(total % 60);
+}
+
+function loop(){
+  render(elapsed + (performance.now() - startTime));
+  rafId = requestAnimationFrame(loop);
+}
+
+function toggle(){
+  if(running){                       // إيقاف مؤقت
+    elapsed += performance.now() - startTime;
+    running = false;
+    cancelAnimationFrame(rafId);
+    startBtn.textContent = 'متابعة';
+    startBtn.classList.remove('stop');
+    render(elapsed);
+  } else {                           // بدء / متابعة
+    startTime = performance.now();
+    running = true;
+    startBtn.textContent = 'إيقاف';
+    startBtn.classList.add('stop');
+    loop();
+  }
+}
+
+function reset(){
+  running = false;
+  cancelAnimationFrame(rafId);
+  elapsed = 0;
+  render(0);
+  startBtn.textContent = 'ابدأ';
+  startBtn.classList.remove('stop');
+}
+
+startBtn.onclick = toggle;
+resetBtn.onclick = reset;
+render(0);
+</script>
+</body>
+</html>
